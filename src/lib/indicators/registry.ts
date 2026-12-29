@@ -11,6 +11,7 @@ import { builtinStrategies } from './strategies';
 import { patternStrategies } from '../patterns/registry';
 import {analysisIndicators} from '../analysis/registry';
 import {flowIndicators} from '../analysis/flow';
+import {assetFeedStudies} from '../assetfeed/studies';
 
 const closeOf = (ctx: CalcContext): Float64Array => ctx.cols.col('close').subarray(0, ctx.cols.length);
 
@@ -182,5 +183,5 @@ export function registerBuiltins(reg: IndicatorRegistry): void {
     rsi: {title:'相对强弱指标', description:'比较平滑上涨与下跌幅度，在 0–100 区间观察相对强弱。', tags:['震荡','超买超卖','动量']},
   };
   for (const [id, metadata] of Object.entries(descriptions)) Object.assign(reg.get(id), {kind:'indicator',source:'builtin',...metadata});
-  for (const strategy of [...builtinStrategies(),...patternStrategies(),...analysisIndicators(),...flowIndicators()]) reg.register(strategy);
+  for (const strategy of [...builtinStrategies(),...patternStrategies(),...analysisIndicators(),...flowIndicators(),...assetFeedStudies()]) reg.register(strategy);
 }

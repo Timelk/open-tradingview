@@ -7,6 +7,7 @@ import {createMarketDataHandler} from './server/market-data';
 import {createPublicMarketBridge} from './server/public-market';
 import {createDepthSamplerHandler} from './server/depth-sampler';
 import {createAgentBridgeHub} from './server/agent-bridge';
+import {createAssetFeedHandler} from './server/assetfeed';
 
 /** These public reports are linked from the research panel in built previews. */
 function publicResearchReports():Plugin {
@@ -39,7 +40,13 @@ export default defineConfig(async({mode})=>{
     configureServer(server){mountAgentBridge(server,server.config.root);},
     configurePreviewServer(server){mountAgentBridge(server,server.config.root);},
   };
-  return {plugins:[svelte(),publicResearchReports(),marketPlugin,publicMarketPlugin,depthSamplerPlugin,agentBridgePlugin],worker:{format:'es' as const}};
+  const assetFeed=createAssetFeedHandler({apiKey:nodeProcess.env.ASSETFEED_API_KEY??env.ASSETFEED_API_KEY,
+    days:nodeProcess.env.ASSETFEED_DAYS??env.ASSETFEED_DAYS});
+  const mountAssetFeed=(server:{middlewares:{use(handler:(req:unknown,res:unknown,next:()=>void)=>void):unknown}})=>{
+    server.middlewares.use((req,res,next)=>{void assetFeed(req as Parameters<typeof assetFeed>[0],res as Parameters<typeof assetFeed>[1],next);});
+  };
+  const assetFeedPlugin:Plugin={name:'local-assetfeed-daily',configureServer:mountAssetFeed,configurePreviewServer:mountAssetFeed};
+  return {plugins:[svelte(),assetFeedPlugin,publicResearchReports(),marketPlugin,publicMarketPlugin,depthSamplerPlugin,agentBridgePlugin],worker:{format:'es' as const}};
 });
 
 /** One local writer per development process, including config hot reloads. */

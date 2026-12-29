@@ -19,6 +19,8 @@ import {marketIdentity} from '../market/identity';
 import { loadMarketSelection,saveMarketSelection } from './market-selection';
 import { formatSeriesValue } from '../core/market-format';
 import { IndicatorRegistry, registerBuiltins } from '../indicators/registry';
+import {AssetFeedData} from '../assetfeed/data';
+import {isLoneValue} from '../render/lone-value';
 import { IndicatorEngine } from '../indicators/engine';
 import type { IndicatorReq } from '../indicators/runtime';
 import { RenderBackend } from '../render/backend';
@@ -650,10 +652,13 @@ export class ChartController {
     }
     return state;
   }
+  /** Recalculates once the days arrive; the request signature changes with them. */
+  private readonly assetFeed=new AssetFeedData(()=>{if(this.dead)return;this.syncedDocument=null;this.syncScene();this.publish();});
   private workerRequests():IndicatorReq[] {
     return this.reqs.filter(r=>this.registry.list().some(d=>d.id===r.id)&&(!r.timeframe||r.timeframe==='chart'||TIMEFRAMES[r.timeframe]>=TIMEFRAMES[this.state.interval]))
       .map(r=>({...r,params:['pattern','analysis'].includes(this.registry.get(r.id).category??'')
         ?Object.fromEntries(Object.entries(r.params).filter(([key])=>!['showLabels','showZones','showTargets','showDivergences','showInvalidated','historyDisplay','maxPatterns','showCandidates','patternDisplayVersion'].includes(key)))
+        :r.id.startsWith('assetfeed-')?{...r.params,assetfeedData:this.assetFeed.param(this.state)}
         :['rsi','macd','kdj'].includes(r.id)?Object.fromEntries(Object.entries(r.params).filter(([key])=>!['showDivergences','showDivergenceLabels'].includes(key))):r.params,baseIntervalMs:TIMEFRAMES[this.state.interval],...(['pattern','analysis'].includes(this.registry.get(r.id).category??'')?{patternWindow:this.patternWindow??this.desiredPatternWindow()}: {})}));
   }
   private syncScene():void {
@@ -1333,6 +1338,7 @@ export class ChartController {
             const x=v.xOf(i),yy=y(value,pane);
             if(line.plot==='hist')r.rect(x,Math.min(y(0,pane),yy),x+Math.max(1,v.barWidth*stride*.7),Math.max(y(0,pane),yy),style?.color??(value>=0?appearance.upColor:appearance.downColor),.65);
             else if(prev)r.seg(prev.x,prev.y,x,yy,color,1,style?.width??1);
+            else if(line.dotLoneValues&&isLoneValue(line.values,i))r.seg(x-v.barWidth*.35,yy,x+v.barWidth*.35,yy,color,1,Math.max(2,style?.width??1));
             prev={x,y:yy};
           }
         }
