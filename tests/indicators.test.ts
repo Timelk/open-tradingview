@@ -69,7 +69,7 @@ describe('registry', () => {
     const reg = new IndicatorRegistry();
     registerBuiltins(reg);
     expect(reg.list().filter(d=>d.kind==='indicator').map((d) => d.id).sort()).toEqual(
-      ['analysis-candles','analysis-elliott','analysis-gann','analysis-hurst','analysis-ict','analysis-order-blocks','analysis-point-figure','analysis-structure','analysis-vsa','analysis-wolfe','analysis-wyckoff','analysis-zones','boll','ema','flow-cvd','flow-delta','kdj','ma','macd','rsi','vol'],
+      ['analysis-candles','analysis-elliott','analysis-gann','analysis-hurst','analysis-ict','analysis-order-blocks','analysis-point-figure','analysis-structure','analysis-vsa','analysis-wolfe','analysis-wyckoff','analysis-zones','assetfeed-mentions','assetfeed-sentiment','boll','ema','flow-cvd','flow-delta','kdj','ma','macd','rsi','vol'],
     );
     const store = new ColumnStore(64);
     for (let i = 0; i < 40; i++) {

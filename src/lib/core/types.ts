@@ -51,6 +51,8 @@ export interface DerivedSeries {
   observations?:AnalysisObservation[];
   /** Independent closed-pivot evidence for this mounted oscillator output. */
   divergences?:OscillatorDivergence[];
+  /** Line outputs with gaps: draw a short tick for a value without neighbours. */
+  dotLoneValues?:boolean;
   dataWarning?:string;
   patterns?:PatternMatch[];
   candidates?:PatternCandidate[];
